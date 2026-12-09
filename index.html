@@ -206,7 +206,7 @@ html[data-font=cute] h1,html[data-font=cute] h2,html[data-font=cute] b,html[data
 .pad button{height:60px;border:0;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .pad b{font-family:var(--fd),sans-serif;font-weight:400;font-size:27px;line-height:1;color:var(--user)}
 .pad small{font-family:var(--fn),sans-serif;font-size:11px;color:var(--sub);line-height:1;min-height:11px}
-.pad.memo b{font-size:19px;color:var(--sub);font-weight:500}.pad.hyp b{color:var(--pc);font-weight:500}
+.pad.pm-memo b{color:var(--sub)}.pad.pm-hyp b{color:var(--pc)}
 html[data-pad=two] .pad{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}html[data-pad=two] .pad button{flex:0 0 calc((100% - 24px)/5);height:58px}
 html[data-pad=grid] .pad{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:330px;margin:0 auto;gap:7px;box-sizing:border-box}html[data-pad=grid] .pad button{height:56px}html[data-pad=grid] .pad b{font-size:29px}
 .pad button.full{opacity:.3}.pad button:active{transform:scale(.94)}
@@ -620,7 +620,7 @@ function render(){
   board.classList.toggle('mhyp',mode==='hyp');board.classList.toggle('paused',paused);
   $('#pz').hidden=!paused;$('#mShape').textContent=SH[cur];
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-  const pad=$('#pad');pad.className='pad '+mode;
+  const pad=$('#pad');pad.className='pad pm-'+mode;
   let ph='';for(let d=1;d<=9;d++){const rem=9-cnt[d];ph+=`<button data-d="${d}" class="${rem<=0?'full':''}" aria-label="${d}"><b>${d}</b><small>${S.remain&&rem>0?rem:''}</small></button>`}
   pad.innerHTML=ph;
   $('#gLv').textContent=LV[G.lv].n;$('#gLv').style.color=LV[G.lv].c==='#17203a'?'':LV[G.lv].c;
