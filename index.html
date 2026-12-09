@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@500;700&family=Lobster&family=Fredoka:wght@400;500;600&family=Mochiy+Pop+P+One&family=Yuji+Syuku&family=DotGothic16&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@500;700&family=Lobster&family=Fredoka:wght@400;500;600&family=Mochiy+Pop+P+One&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 静かで上品な道具。余白と細い線。
    IDEA: 方眼のパズル帳と、色鉛筆で書き込む「もしも」の仮置き。
@@ -269,7 +269,11 @@ html[data-pad=grid] .pad{grid-template-columns:repeat(3,minmax(0,1fr));width:100
 .cl .rs{border:0;background:none;color:var(--sub);font-size:13px;padding:6px;min-width:44px}
 .fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fo{border:2px solid transparent;border-radius:14px;background:var(--card);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.fo.on{border-color:var(--acc)}.fo.lockd{opacity:.6}.fo.gold{box-shadow:inset 0 0 0 1.5px #f0c14b}.fo.gold.on{box-shadow:none}.fo b{font-size:26px;font-weight:500;line-height:1.1}.fo small{font-size:13px}
+.fo.on{border-color:var(--acc)}
+html[data-font=roman] .d{font-size:calc(var(--bs)*.054);font-weight:700!important;letter-spacing:-.04em}html[data-font=roman] .pad b{font-size:23px;font-weight:700;letter-spacing:-.04em}
+html[data-font=box] .d{display:grid;place-items:center;width:64%;aspect-ratio:1;border:max(1.5px,calc(var(--bs)*.004)) solid currentColor;border-radius:24%;font-size:calc(var(--bs)*.05)}
+html[data-font=box] .pad b{display:grid;place-items:center;width:34px;height:34px;border:2px solid currentColor;border-radius:9px;font-size:21px}
+.bx{display:inline-grid;place-items:center;width:.95em;height:.95em;border:2px solid currentColor;border-radius:.2em;font-style:normal;font-size:.8em;margin:0 1px}.fo.lockd{opacity:.6}.fo.gold{box-shadow:inset 0 0 0 1.5px #f0c14b}.fo.gold.on{box-shadow:none}.fo b{font-size:26px;font-weight:500;line-height:1.1}.fo small{font-size:13px}
 .imgrow{display:flex;gap:8px;align-items:center}
 .imgrow .prev{width:56px;height:56px;border-radius:12px;background:var(--card) center/cover;border:1px solid var(--line);flex:none}
 .filebtn{position:relative;overflow:hidden;display:inline-grid;place-items:center;height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
@@ -428,9 +432,11 @@ const THEMES={
   gold:{n:'黄金',ne:'Gold',lock:true,c:{bg:'#14110a',ink:'#f4e7c4',board:'#1b170d',tint:'#3a2f14',same:'#5c4a1c',selc:'#8a6d22',given:'#f4e7c4',user:'#f0c14b'}}};
 const COLS=[['bg','背景','Background'],['board','盤面','Board'],['tint','縦横・ブロックのハイライト','Row / column / box highlight'],['same','同じ数字のハイライト','Same-number highlight'],['selc','選んだマス','Selected cell'],['given','問題の数字','Clue digits'],['user','入力した数字','Your digits']];
 const FONTS={std:{n:'ふつう',ne:'Standard',t:"'Zen Kaku Gothic New'",d:"'Outfit'",s:"'Outfit'"},cool:{n:'かっこいい',ne:'Elegant',t:"'Shippori Mincho B1'",d:"'Playfair Display'",s:"'Playfair Display'"},cute:{n:'かわいい',ne:'Cute',t:"'Mochiy Pop P One'",d:"'Lobster'",s:"'Fredoka'"},
-  fude:{n:'筆文字',ne:'Brush',t:"'Yuji Syuku'",d:"'Yuji Syuku'",s:"'Yuji Syuku'",lock:1},
   dot:{n:'ドット',ne:'Pixel',t:"'DotGothic16'",d:"'DotGothic16'",s:"'DotGothic16'",lock:1},
-  tegaki:{n:'手書き',ne:'Handwritten',t:"'Klee One'",d:"'Klee One'",s:"'Klee One'",lock:1}};
+  roman:{n:'ローマ数字',ne:'Roman',t:"'Shippori Mincho B1'",d:"'Shippori Mincho B1'",s:"'Shippori Mincho B1'",lock:1,g:['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ'],pv:'ⅠⅡⅢ'},
+  box:{n:'囲み数字',ne:'Boxed',t:"'Zen Kaku Gothic New'",d:"'Outfit'",s:"'Outfit'",lock:1,pv:'<i class="bx">1</i><i class="bx">2</i><i class="bx">3</i>'}};
+/* 数字の見た目（ローマ数字など）。メモの小さい数字はふつうの数字のまま */
+const GL=d=>{const f=FONTS[S.font];return f&&f.g?f.g[d]:d};
 /* 特典フォントは「神」を1回でもクリアすると使える */
 const fontOK=k=>!FONTS[k]||!FONTS[k].lock||((stats.kami&&stats.kami.wins)||0)>0;
 const hex2=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
@@ -615,8 +621,8 @@ function render(){
     if(S.dup&&dup[i]&&i!==sel)c+=' dup';
     if(dead[i])c+=' dead';
     let h='';
-    if(r)h=`<b class="d">${r}</b>`;
-    else if(G.hv[i])h=`<b class="d hy">${G.hv[i]}</b><i class="mk">${SH[G.hl[i]]}</i>`;
+    if(r)h=`<b class="d">${GL(r)}</b>`;
+    else if(G.hv[i])h=`<b class="d hy">${GL(G.hv[i])}</b><i class="mk">${SH[G.hl[i]]}</i>`;
     else if(G.n[i]){h='<span class="nt">';for(let d=1;d<=9;d++){const on=G.n[i]>>d&1;h+=`<span${on&&d===sv?' class="on"':''}>${on?d:''}</span>`}h+='</span>'}
     el.className=c;el.dataset.l=(!r&&G.hl[i])||'';
     if(el._h!==h){el.innerHTML=h;el._h=h}
@@ -627,7 +633,7 @@ function render(){
   $('#pz').hidden=!paused;$('#mShape').textContent=SH[cur];
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   const pad=$('#pad');pad.className='pad pm-'+mode;
-  let ph='';for(let d=1;d<=9;d++){const rem=9-cnt[d];ph+=`<button data-d="${d}" class="${rem<=0?'full':''}" aria-label="${d}"><b>${d}</b><small>${S.remain&&rem>0?rem:''}</small></button>`}
+  let ph='';for(let d=1;d<=9;d++){const rem=9-cnt[d];ph+=`<button data-d="${d}" class="${rem<=0?'full':''}" aria-label="${d}"><b>${GL(d)}</b><small>${S.remain&&rem>0?rem:''}</small></button>`}
   pad.innerHTML=ph;
   $('#gLv').textContent=LV[G.lv].n;$('#gLv').style.color=LV[G.lv].c==='#17203a'?'':LV[G.lv].c;
   $('#gNo').textContent=wins(G.lv)?T(`${wins(G.lv)}回クリア`,`${wins(G.lv)} clears`):T('はじめての挑戦','First try');
@@ -780,7 +786,7 @@ function setSheet(tab){
     <div class="row"><b>${T('色を細かく変える','Fine-tune colors')}</b>${COLS.map(([k,l,le])=>`<div class="cl"><label for="c_${k}">${T(l,le)}</label>${S.col[k]?`<button class="rs" data-rc="${k}">${T('戻す','Reset')}</button>`:''}<input type="color" id="c_${k}" data-col="${k}" value="${cur2hex(k)}"></div>`).join('')}</div>
     <div class="row"><b>${T('盤面の背景画像','Board background image')}</b><div class="imgrow"><span class="prev" style="${bimg?`background-image:url('${bimg}')`:''}"></span><label class="filebtn">${T('画像をえらぶ','Choose image')}<input type="file" accept="image/*" id="imgIn"></label>${bimg?`<button class="btn" style="background:var(--card)" data-x="noimg">${T('外す','Remove')}</button>`:''}</div>
     ${bimg?`<div style="margin-top:10px"><b style="font-size:14px">${T('画像の濃さ','Image strength')}</b><input type="range" min="10" max="100" step="5" value="${Math.round(S.bop*100)}" id="bopIn" aria-label="${T('画像の濃さ','Image strength')}"></div>`:''}</div>
-    <div class="row"><b>${T('フォント','Font')}</b><div class="fonts">${Object.keys(FONTS).map(k=>!fontOK(k)?`<button class="fo lockd" data-fontlock="1"><b style="opacity:.5">${LOCK.replace('class="lk"','class="lk" style="width:22px;height:22px"')}</b><small>${T('神クリアで解放','Clear Divine')}</small></button>`:`<button class="fo${S.font===k?' on':''}${FONTS[k].lock?' gold':''}" data-font="${k}" style="font-family:${FONTS[k].t}"><b style="font-family:${FONTS[k].d}">123</b><small>${T(FONTS[k].n,FONTS[k].ne)}</small></button>`).join('')}</div></div>
+    <div class="row"><b>${T('フォント','Font')}</b><div class="fonts">${Object.keys(FONTS).map(k=>!fontOK(k)?`<button class="fo lockd" data-fontlock="1"><b style="opacity:.5">${LOCK.replace('class="lk"','class="lk" style="width:22px;height:22px"')}</b><small>${T('神クリアで解放','Clear Divine')}</small></button>`:`<button class="fo${S.font===k?' on':''}${FONTS[k].lock?' gold':''}" data-font="${k}" style="font-family:${FONTS[k].t}"><b style="font-family:${FONTS[k].d}">${FONTS[k].pv||'123'}</b><small>${T(FONTS[k].n,FONTS[k].ne)}</small></button>`).join('')}</div></div>
     <div style="margin:28px 0 22px;padding-top:16px;border-top:1px dashed var(--line)">${resetArm?`<p style="margin:0 0 10px;font-size:14px;color:var(--err);font-weight:700">${T('色・フォント・背景画像をすべて最初の状態に戻します。よろしいですか？','This resets all colors, fonts and the background image. Are you sure?')}</p><div style="display:flex;gap:8px"><button class="wide ghost" style="flex:1;margin:0" data-x="resetno">${T('やめる','Cancel')}</button><button class="wide" style="flex:1;margin:0;background:var(--err);color:#fff" data-x="resetyes">${T('戻す','Reset')}</button></div>`:`<button class="wide ghost" style="margin:0" data-x="resetlook">${T('見た目を最初の状態に戻す…','Reset appearance…')}</button>`}</div>`;
   }else body=`${tg('bgm',T('BGMを流す','Play music'),T('アプリの中で自動演奏するオリジナル曲です','Original music generated live inside the app'))}
     <div class="row" style="margin-top:8px"><b>${T('曲','Track')}</b><div class="trk">${BGM.tracks.map((t,i)=>t.lock&&!allCrowns()?`<button data-trlock="1" style="opacity:.55"><span>${LOCK.replace('class="lk"','class="lk" style="width:13px;height:13px;vertical-align:-2px"')} ${T('？？？の曲','Secret track')}</span><small>${T('8つの王冠で解放','Unlocks with all 8 crowns')}</small></button>`:`<button data-track="${i}" class="${S.track===i?'on':''}"${t.lock?' style="box-shadow:inset 0 0 0 1.5px #f0c14b"':''}><span>${T(t.n,t.ne)}</span><small>${T(t.d,t.de)}</small></button>`).join('')}</div></div>
@@ -820,7 +826,7 @@ function winSheet(nb,first,fresh,res){
   ${!res.perfect?`<p style="color:var(--sub);font-size:14px">${T(`王冠の条件に届きませんでした（使ったもの：${miss.join('・')}）`,`Not crown-worthy this time (used: ${miss.join(', ')})`)}</p>`:''}
   <p style="color:var(--sub);font-size:14px">${cnt}</p>
   ${res.master?`<div style="text-align:center;margin:8px 0 14px;padding:16px;border-radius:18px;background:linear-gradient(160deg,#2a2210,#14110a);color:#f4e7c4"><p class="mbadge">${T('全難易度制覇','ALL LEVELS MASTERED')}</p><div style="display:flex;gap:4px;justify-content:center;margin:4px 0 10px">${LVS.map(()=>`<span style="width:26px;height:22px">${CROWN}</span>`).join('')}</div><b style="font-size:18px">${T('8つの王冠がそろいました！','You have all 8 crowns!')}</b><p style="margin:8px 0 0;font-size:14px;opacity:.85">${T('ごほうびに、限定テーマ「黄金」と、限定曲「王冠のワルツ」が使えるようになりました。称号は「仮置きマスター」に。これからのクリアでは盤面が金色に輝きます。','As a reward, the Gold theme and the Crown Waltz track are now unlocked, and your title is now What-If Master. From now on, every clear makes the board shine gold.')}</p></div>`:''}
-  ${res.kamiFirst?`<p class="tipb"><b>${T('特典　','Bonus: ')}</b>${T('「神」クリアのごほうびに、特典フォント3種類（筆文字・ドット・手書き）が使えるようになりました。設定 → 見た目 → フォントから選べます。','For clearing Divine, 3 bonus fonts (Brush, Pixel, Handwritten) are now unlocked. Choose one in Settings → Look → Font.')}</p>`:''}
+  ${res.kamiFirst?`<p class="tipb"><b>${T('特典　','Bonus: ')}</b>${T('「神」クリアのごほうびに、特典フォント3種類（ドット・ローマ数字・囲み数字）が使えるようになりました。設定 → 見た目 → フォントから選べます。','For clearing Divine, 3 bonus fonts (Pixel, Roman numerals, Boxed digits) are now unlocked. Choose one in Settings → Look → Font.')}</p>`:''}
   ${fresh.length?`<p class="tipb" style="color:var(--ink)"><b>${T('新しい難易度が解放されました：','New level unlocked: ')}</b>${fresh.join(T('・',', '))}</p>`:''}
   <button class="wide" data-x="nextlv" data-lv="${G.lv}">${T(`${LV[G.lv].n}の次の問題`,`Next ${LV[G.lv].n} puzzle`)}</button><button class="wide ghost" data-x="levels">${T('難易度をえらぶ','Choose a level')}</button>`);
 }
