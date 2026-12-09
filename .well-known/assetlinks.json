@@ -1,1 +1,8 @@
-[]
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "jp.karioki.numberplace",
+    "sha256_cert_fingerprints": ["78:2D:F0:F8:42:4A:51:49:26:3E:36:04:12:AD:13:66:E5:2E:B1:F6:6B:5A:D1:13:3E:B8:6F:D0:25:6A:93:02"]
+  }
+}]
