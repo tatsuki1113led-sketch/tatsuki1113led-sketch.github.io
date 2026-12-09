@@ -453,6 +453,8 @@ function applyLook(){
   if(!fontOK(S.font))S.font='std';
   const f=FONTS[S.font]||FONTS.std;rs.setProperty('--ft',f.t);rs.setProperty('--fd',f.d);rs.setProperty('--fn',f.s);document.documentElement.dataset.font=S.font in FONTS?S.font:'std';
   rs.setProperty('--bimg',bimg?`url("${bimg}")`:'none');rs.setProperty('--bop',S.bop);
+  /* 見た目の設定を変えたら、開いている盤面もすぐ描き直す（数字の字形などを古いまま残さない） */
+  if(typeof view!=='undefined'&&view==='game'&&G)render();
 }
 function cur2hex(k){
   const p=$('#probe');p.style.color=`var(--${k})`;const c=getComputedStyle(p).color;
@@ -1213,7 +1215,7 @@ function openChap(i){
 
 /* ---------- 起動 ---------- */
 if(!(G&&Array.isArray(G.p)&&G.p.length===81&&LV[G.lv]))G=null;else if(G.no==null)G.no=-1;
-applyLook();applyLang();show('home');
+okTrack();applyLook();applyLang();show('home');
 const dec=x=>x.replace(/[a-z]/g,m=>'0'.repeat(m.charCodeAt(0)-96));
 fetch('puzzles.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(obj=>{
   const d={};for(const l of LVS)if(Array.isArray(obj[l.k]))d[l.k]=obj[l.k].map(dec);DATA=d;
