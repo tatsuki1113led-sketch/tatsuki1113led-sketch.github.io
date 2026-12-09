@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@500;700&family=Lobster&family=Fredoka:wght@400;500;600&family=Mochiy+Pop+P+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@500;700&family=Lobster&family=Fredoka:wght@400;500;600&family=Mochiy+Pop+P+One&family=Yuji+Syuku&family=DotGothic16&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 静かで上品な道具。余白と細い線。
    IDEA: 方眼のパズル帳と、色鉛筆で書き込む「もしも」の仮置き。
@@ -269,7 +269,7 @@ html[data-pad=grid] .pad{grid-template-columns:repeat(3,minmax(0,1fr));width:100
 .cl .rs{border:0;background:none;color:var(--sub);font-size:13px;padding:6px;min-width:44px}
 .fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fo{border:2px solid transparent;border-radius:14px;background:var(--card);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.fo.on{border-color:var(--acc)}.fo b{font-size:26px;font-weight:500;line-height:1.1}.fo small{font-size:13px}
+.fo.on{border-color:var(--acc)}.fo.lockd{opacity:.6}.fo.gold{box-shadow:inset 0 0 0 1.5px #f0c14b}.fo.gold.on{box-shadow:none}.fo b{font-size:26px;font-weight:500;line-height:1.1}.fo small{font-size:13px}
 .imgrow{display:flex;gap:8px;align-items:center}
 .imgrow .prev{width:56px;height:56px;border-radius:12px;background:var(--card) center/cover;border:1px solid var(--line);flex:none}
 .filebtn{position:relative;overflow:hidden;display:inline-grid;place-items:center;height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
@@ -427,7 +427,12 @@ const THEMES={
   sea:{n:'深海',ne:'Deep sea',c:{bg:'#09202c',ink:'#dff3fb',board:'#0c2836',tint:'#12405a',same:'#1a5f80',selc:'#238bb6',given:'#dff3fb',user:'#74d6ff'}},
   gold:{n:'黄金',ne:'Gold',lock:true,c:{bg:'#14110a',ink:'#f4e7c4',board:'#1b170d',tint:'#3a2f14',same:'#5c4a1c',selc:'#8a6d22',given:'#f4e7c4',user:'#f0c14b'}}};
 const COLS=[['bg','背景','Background'],['board','盤面','Board'],['tint','縦横・ブロックのハイライト','Row / column / box highlight'],['same','同じ数字のハイライト','Same-number highlight'],['selc','選んだマス','Selected cell'],['given','問題の数字','Clue digits'],['user','入力した数字','Your digits']];
-const FONTS={std:{n:'ふつう',ne:'Standard',t:"'Zen Kaku Gothic New'",d:"'Outfit'",s:"'Outfit'"},cool:{n:'かっこいい',ne:'Elegant',t:"'Shippori Mincho B1'",d:"'Playfair Display'",s:"'Playfair Display'"},cute:{n:'かわいい',ne:'Cute',t:"'Mochiy Pop P One'",d:"'Lobster'",s:"'Fredoka'"}};
+const FONTS={std:{n:'ふつう',ne:'Standard',t:"'Zen Kaku Gothic New'",d:"'Outfit'",s:"'Outfit'"},cool:{n:'かっこいい',ne:'Elegant',t:"'Shippori Mincho B1'",d:"'Playfair Display'",s:"'Playfair Display'"},cute:{n:'かわいい',ne:'Cute',t:"'Mochiy Pop P One'",d:"'Lobster'",s:"'Fredoka'"},
+  fude:{n:'筆文字',ne:'Brush',t:"'Yuji Syuku'",d:"'Yuji Syuku'",s:"'Yuji Syuku'",lock:1},
+  dot:{n:'ドット',ne:'Pixel',t:"'DotGothic16'",d:"'DotGothic16'",s:"'DotGothic16'",lock:1},
+  tegaki:{n:'手書き',ne:'Handwritten',t:"'Klee One'",d:"'Klee One'",s:"'Klee One'",lock:1}};
+/* 特典フォントは「神」を1回でもクリアすると使える */
+const fontOK=k=>!FONTS[k]||!FONTS[k].lock||((stats.kami&&stats.kami.wins)||0)>0;
 const hex2=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const lum=h=>{const [r,g,b]=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
 function applyLook(){
@@ -439,6 +444,7 @@ function applyLook(){
   if(pal.user)pal.acc=pal.user;rs.removeProperty('--acc');
   for(const k in pal)rs.setProperty('--'+k,pal[k]);
   rs.colorScheme=pal.bg?(lum(pal.bg)<.25?'dark':'light'):'';
+  if(!fontOK(S.font))S.font='std';
   const f=FONTS[S.font]||FONTS.std;rs.setProperty('--ft',f.t);rs.setProperty('--fd',f.d);rs.setProperty('--fn',f.s);document.documentElement.dataset.font=S.font in FONTS?S.font:'std';
   rs.setProperty('--bimg',bimg?`url("${bimg}")`:'none');rs.setProperty('--bop',S.bop);
 }
@@ -715,7 +721,7 @@ function checkWin(){
   const s=st(G.lv),u=G.u||{};s.wins++;let nb=false;
   const noHint=!G.hint,noMis=!G.mis&&!u.bad,perfect=noHint&&noMis&&!u.auto&&!u.undo&&!u.hyp2;
   if(noHint)s.wn=(s.wn||0)+1;if(noHint&&noMis)s.wp=(s.wp||0)+1;if(perfect)s.cr=(s.cr||0)+1;
-  const res={noHint,noMis,perfect,u};res.master=!wasMaster&&allCrowns();
+  const res={noHint,noMis,perfect,u};res.master=!wasMaster&&allCrowns();res.kamiFirst=G.lv==='kami'&&s.wins===1;
   if(!s.done)s.done=[];if(G.no>=0&&!s.done.includes(G.no))s.done.push(G.no);
   if(!G.hint&&(!s.best||G.t<s.best)){s.best=G.t;nb=true}
   store.set('stats',stats);
@@ -774,7 +780,7 @@ function setSheet(tab){
     <div class="row"><b>${T('色を細かく変える','Fine-tune colors')}</b>${COLS.map(([k,l,le])=>`<div class="cl"><label for="c_${k}">${T(l,le)}</label>${S.col[k]?`<button class="rs" data-rc="${k}">${T('戻す','Reset')}</button>`:''}<input type="color" id="c_${k}" data-col="${k}" value="${cur2hex(k)}"></div>`).join('')}</div>
     <div class="row"><b>${T('盤面の背景画像','Board background image')}</b><div class="imgrow"><span class="prev" style="${bimg?`background-image:url('${bimg}')`:''}"></span><label class="filebtn">${T('画像をえらぶ','Choose image')}<input type="file" accept="image/*" id="imgIn"></label>${bimg?`<button class="btn" style="background:var(--card)" data-x="noimg">${T('外す','Remove')}</button>`:''}</div>
     ${bimg?`<div style="margin-top:10px"><b style="font-size:14px">${T('画像の濃さ','Image strength')}</b><input type="range" min="10" max="100" step="5" value="${Math.round(S.bop*100)}" id="bopIn" aria-label="${T('画像の濃さ','Image strength')}"></div>`:''}</div>
-    <div class="row"><b>${T('フォント','Font')}</b><div class="fonts">${Object.keys(FONTS).map(k=>`<button class="fo${S.font===k?' on':''}" data-font="${k}" style="font-family:${FONTS[k].t}"><b style="font-family:${FONTS[k].d}">123</b><small>${T(FONTS[k].n,FONTS[k].ne)}</small></button>`).join('')}</div></div>
+    <div class="row"><b>${T('フォント','Font')}</b><div class="fonts">${Object.keys(FONTS).map(k=>!fontOK(k)?`<button class="fo lockd" data-fontlock="1"><b style="opacity:.5">${LOCK.replace('class="lk"','class="lk" style="width:22px;height:22px"')}</b><small>${T('神クリアで解放','Clear Divine')}</small></button>`:`<button class="fo${S.font===k?' on':''}${FONTS[k].lock?' gold':''}" data-font="${k}" style="font-family:${FONTS[k].t}"><b style="font-family:${FONTS[k].d}">123</b><small>${T(FONTS[k].n,FONTS[k].ne)}</small></button>`).join('')}</div></div>
     <div style="margin:28px 0 22px;padding-top:16px;border-top:1px dashed var(--line)">${resetArm?`<p style="margin:0 0 10px;font-size:14px;color:var(--err);font-weight:700">${T('色・フォント・背景画像をすべて最初の状態に戻します。よろしいですか？','This resets all colors, fonts and the background image. Are you sure?')}</p><div style="display:flex;gap:8px"><button class="wide ghost" style="flex:1;margin:0" data-x="resetno">${T('やめる','Cancel')}</button><button class="wide" style="flex:1;margin:0;background:var(--err);color:#fff" data-x="resetyes">${T('戻す','Reset')}</button></div>`:`<button class="wide ghost" style="margin:0" data-x="resetlook">${T('見た目を最初の状態に戻す…','Reset appearance…')}</button>`}</div>`;
   }else body=`${tg('bgm',T('BGMを流す','Play music'),T('アプリの中で自動演奏するオリジナル曲です','Original music generated live inside the app'))}
     <div class="row" style="margin-top:8px"><b>${T('曲','Track')}</b><div class="trk">${BGM.tracks.map((t,i)=>t.lock&&!allCrowns()?`<button data-trlock="1" style="opacity:.55"><span>${LOCK.replace('class="lk"','class="lk" style="width:13px;height:13px;vertical-align:-2px"')} ${T('？？？の曲','Secret track')}</span><small>${T('8つの王冠で解放','Unlocks with all 8 crowns')}</small></button>`:`<button data-track="${i}" class="${S.track===i?'on':''}"${t.lock?' style="box-shadow:inset 0 0 0 1.5px #f0c14b"':''}><span>${T(t.n,t.ne)}</span><small>${T(t.d,t.de)}</small></button>`).join('')}</div></div>
@@ -814,6 +820,7 @@ function winSheet(nb,first,fresh,res){
   ${!res.perfect?`<p style="color:var(--sub);font-size:14px">${T(`王冠の条件に届きませんでした（使ったもの：${miss.join('・')}）`,`Not crown-worthy this time (used: ${miss.join(', ')})`)}</p>`:''}
   <p style="color:var(--sub);font-size:14px">${cnt}</p>
   ${res.master?`<div style="text-align:center;margin:8px 0 14px;padding:16px;border-radius:18px;background:linear-gradient(160deg,#2a2210,#14110a);color:#f4e7c4"><p class="mbadge">${T('全難易度制覇','ALL LEVELS MASTERED')}</p><div style="display:flex;gap:4px;justify-content:center;margin:4px 0 10px">${LVS.map(()=>`<span style="width:26px;height:22px">${CROWN}</span>`).join('')}</div><b style="font-size:18px">${T('8つの王冠がそろいました！','You have all 8 crowns!')}</b><p style="margin:8px 0 0;font-size:14px;opacity:.85">${T('ごほうびに、限定テーマ「黄金」と、限定曲「王冠のワルツ」が使えるようになりました。称号は「仮置きマスター」に。これからのクリアでは盤面が金色に輝きます。','As a reward, the Gold theme and the Crown Waltz track are now unlocked, and your title is now What-If Master. From now on, every clear makes the board shine gold.')}</p></div>`:''}
+  ${res.kamiFirst?`<p class="tipb"><b>${T('特典　','Bonus: ')}</b>${T('「神」クリアのごほうびに、特典フォント3種類（筆文字・ドット・手書き）が使えるようになりました。設定 → 見た目 → フォントから選べます。','For clearing Divine, 3 bonus fonts (Brush, Pixel, Handwritten) are now unlocked. Choose one in Settings → Look → Font.')}</p>`:''}
   ${fresh.length?`<p class="tipb" style="color:var(--ink)"><b>${T('新しい難易度が解放されました：','New level unlocked: ')}</b>${fresh.join(T('・',', '))}</p>`:''}
   <button class="wide" data-x="nextlv" data-lv="${G.lv}">${T(`${LV[G.lv].n}の次の問題`,`Next ${LV[G.lv].n} puzzle`)}</button><button class="wide ghost" data-x="levels">${T('難易度をえらぶ','Choose a level')}</button>`);
 }
@@ -832,7 +839,7 @@ function helpSheet(){
   <h3>Notes (candidates)</h3><p>Write small numbers for what might go in a cell. Tap again to remove. “Auto notes” fills in every candidate at once.</p>
   <h3>What-if</h3><p>A mode for “suppose this cell were 7” placements, in color. Your first what-if is <i class="sw" style="color:var(--l1)">● red</i>. To stack another, tap “+ Next” for <i class="sw" style="color:var(--l2)">▲ orange</i>, <i class="sw" style="color:var(--l3)">■ green</i> and <i class="sw" style="color:var(--l4)">◆ purple</i> (up to 4 levels).</p>
   <p>Contradictions (a repeated number, or a cell with no possible number) are shown in red. If a what-if is wrong, “Discard” clears it and everything after it; if it is right, “Adopt” turns it into answers. What-ifs never count as mistakes.</p>
-  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert or 300 Hard clears with no hints. Extreme unlocks after 3 Demon or 200 Expert clears, and Divine after 1 Extreme or 100 Demon clears — both with no hints and no mistakes. A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Collect all 8 crowns for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
+  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert or 300 Hard clears with no hints. Extreme unlocks after 3 Demon or 200 Expert clears, and Divine after 1 Extreme or 100 Demon clears — both with no hints and no mistakes. A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Clear a Divine puzzle once to unlock 3 bonus fonts, and collect all 8 crowns for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
   <h3>About</h3><p>Number Place: What-If Notes　<a href="privacy.html" style="color:var(--acc)">Privacy policy</a></p>
   <h3>Keyboard</h3><p>1–9 to enter, arrows to move, Backspace to erase, A/M/K to switch modes, Ctrl+Z to undo.</p>
   <button class="wide" data-x="close">Close</button></div>`:`<div class="help"><h2>使い方</h2>
@@ -840,7 +847,7 @@ function helpSheet(){
   <h3>メモ（候補）</h3><p>そのマスに入りそうな数字を小さく書き込みます。もう一度押すと消えます。「自動メモ」で全マスの候補を一気に書けます。</p>
   <h3>仮置き（もしも）</h3><p>「このマスが仮に7だったら」を色付きで置くモードです。最初の仮定は<i class="sw" style="color:var(--l1)">●赤</i>。さらに仮定を重ねるときは「＋次の仮定」で<i class="sw" style="color:var(--l2)">▲橙</i>・<i class="sw" style="color:var(--l3)">■緑</i>・<i class="sw" style="color:var(--l4)">◆紫</i>と最大4段階まで置けます。</p>
   <p>矛盾（数字のかぶり、入る数字がなくなったマス）が出たら赤で知らせます。間違いなら「破棄」でその段階から先をまとめて消去、正しければ「採用」でまとめて答えに変わります。仮置きはミスに数えません。</p>
-  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人を10回」か「上級を300回」、ヒントを使わずにクリアすると解放されます。極は「鬼を3回」か「達人を200回」、神は「極を1回」か「鬼を100回」、ヒントもミスもなしでクリアすると解放されます。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。8つすべての王冠をそろえると、特別なごほうびがあります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
+  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人を10回」か「上級を300回」、ヒントを使わずにクリアすると解放されます。極は「鬼を3回」か「達人を200回」、神は「極を1回」か「鬼を100回」、ヒントもミスもなしでクリアすると解放されます。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。「神」を1回クリアすると特典フォント3種類が、8つすべての王冠をそろえると特別なごほうびが手に入ります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
   <h3>このアプリについて</h3><p>ナンバープレース 仮置きノート　<a href="privacy.html" style="color:var(--acc)">プライバシーポリシー</a></p>
   <h3>キーボード</h3><p>1〜9で入力、矢印で移動、Backspaceで消去、A/M/Kでモード切替、Ctrl+Zで元に戻す。</p>
   <button class="wide" data-x="close">閉じる</button></div>`);
@@ -897,6 +904,7 @@ sh.addEventListener('click',e=>{
   if(b.dataset.thlock){toast(T('8つの難易度すべてで王冠を集めると使えます','Collect crowns on all 8 levels to unlock'));return}
   if(b.dataset.theme){S.theme=b.dataset.theme;S.col={};saveS();applyLook();setSheet();renderHomeIf();return}
   if(b.dataset.rc){delete S.col[b.dataset.rc];saveS();applyLook();setSheet();renderHomeIf();return}
+  if(b.dataset.fontlock){toast(T('「神」を1回クリアすると、特典のフォント3種類が使えます','Clear a Divine puzzle once to unlock 3 bonus fonts'));return}
   if(b.dataset.font){S.font=b.dataset.font;saveS();applyLook();setSheet();return}
   if(b.dataset.trlock){toast(T('8つの難易度すべてで王冠を集めると聞けます','Collect crowns on all 8 levels to unlock'));return}
   if(b.dataset.track){S.track=+b.dataset.track;saveS();if(!S.bgm){S.bgm=true;saveS();bgmUI()}BGM.start(S.track,S.vol);setSheet();return}
